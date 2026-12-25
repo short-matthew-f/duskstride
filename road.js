@@ -205,11 +205,25 @@ function pulse(mult,reach=170){
  for(const o of targets())if(o.x<=reach)deal(o,power()*mult);
  emit('wave',reach);
 }
+const weaponRange=()=>s.run.boss?180:[49,154,119][s.hero]+4*R(5);
+const inReach=o=>o.x<=weaponRange()&&(s.run.boss||s.hero||Math.abs(o.y-s.run.y)<30);
 function act(key){
  const r=s.run;if(!r||r.choice||r.pending||r.hp<=0)return;
- if(key==='jump'&&r.jumps<2){if(r.jumps===1&&r.v>120)r.v=Math.min(292,r.v+101);else r.v=210;r.jumps++;emit('jump',r.y)}
+ if(key==='jump'){
+  if(r.jumps>=2){
+   if(r.v<0)r.jumpQueue=.14;
+   return
+  }
+  // The first tap clears a spike bed. Even a quick double tap can clear a spire.
+  const second=r.jumps===1;
+  r.jumpQueue=0;
+  r.v=second&&r.v>120?Math.min(292,r.v+101):210;
+  r.canCut=true;
+  r.jumps++;emit('jump',r.y)
+ }
+ if(key==='dash'&&r.cool>0&&r.cool<=.14)r.dashQueue=.15;
  if(key==='dash'&&r.cool<=0){
-  r.dash=.36;r.cool=dashTime();r.hit=Math.max(r.hit,fused(1)?1.36:.4+.05*R(1));count('dash');emit('dash');
+  r.dashQueue=0;r.dash=.36;r.cool=dashTime();r.hit=Math.max(r.hit,fused(1)?1.36:.4+.05*R(1));count('dash');emit('dash');
   if(B(15))pulse(B(15)*.85);
   if(P(1))pulse(1+P(1)*.55,125);
   if(!r.boss){for(const o of targets())if(o.x<52)deal(o,power()*.8)}
@@ -222,8 +236,8 @@ function act(key){
  if(key==='attack'&&!r.cd){
   r.shots++;r.swing=.19;r.cd=attackTime();
   const strong=s.hero===0&&r.shots%3===0,foes=targets();
-  const reach=r.boss?180:[49,154,119][s.hero]+4*R(5);let landed=false;
-  for(const o of foes)if(o.x<=reach&&(r.boss||s.hero||Math.abs(o.y-r.y)<30)){
+  const reach=weaponRange();let landed=false;
+  for(const o of foes)if(inReach(o)){
    deal(o,power()*(strong?2:1));landed=true;
    if(P(3)&&r.shots%4===0)deal(o,power()*(.4+P(3)*.2));
    if(s.hero===1)break;
@@ -318,12 +332,16 @@ function campChoice(i){
  if(i===2){loot(150+r.z*40);r.gems+=3;s.gems+=3}
  return true;
 }
-function tick(dt,holding){
+function tick(dt,holding,jumpHeld=true,auto=false){
  const r=s.run;if(!r||r.choice||r.pending||r.hp<=0)return;
  const z=r.z;
  r.time+=dt;
  for(const k of ['hit','dash','cool','swing','cd','burst','blast','drain'])r[k]=Math.max(0,r[k]-dt);
- if(holding)act('attack');
+ if(r.dashQueue>0){
+  if(!r.cool)act('dash');
+  else r.dashQueue-=dt
+ }
+ if(!r.cd&&(holding||auto&&targets().some(inReach)))act('attack');
  if(r.burst&&!r.blast){
   r.blast=[.36,.145,.4][s.hero];
   pulse([2.4,.95,1][s.hero]*(1+.20*R(11)+.12*T(4)+.25*B(11)));
@@ -332,11 +350,18 @@ function tick(dt,holding){
   const o=targets()[0];
   if(o){deal(o,power()*(.5+P(0)*.42));emit('bolt',o.x,o.y+10);r.pet=2}
  }
+ // Releasing during the rise shortens the arc once. Falling speed is unchanged.
+ if(!jumpHeld&&r.canCut&&r.v>0){
+  const minimum=r.jumps===2?Math.sqrt(1060*Math.max(0,50-r.y)):0;
+  r.v=Math.min(r.v,Math.max(minimum,r.v*.765));r.canCut=false
+ }
  r.v-=530*dt;r.y+=r.v*dt;
  if(r.y<=0){
   if(r.jumps===2&&B(14)){pulse(B(14)*.8,78);if(fused(3))charge(15)}
-  r.y=r.v=r.jumps=0;
+  r.y=r.v=r.jumps=0;r.canCut=false;
+  if(r.jumpQueue>0){act('jump');r.y=r.v*dt}
  }
+ if(r.jumpQueue>0)r.jumpQueue-=dt;
  const speed=(106+Math.min(52,z*4+r.road/62))*(r.dash?2.05:1),dx=r.boss?0:speed*dt;
  r.scroll+=dx;
  if(!r.boss){

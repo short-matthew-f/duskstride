@@ -81,13 +81,16 @@ function hud(){
  let tip='';
  const shrine=r.objects.find(o=>o.kind==='shrine'&&o.x<147);
  if(shrine)tip='Jump for '+(shrine.treasure?'crystals':'light')+' • Stay low to heal';
- else if(b)tip='Hold Strike • Wait for the cue';
- else if(r.meters<18)tip='Hold Strike to attack';
- else if(r.meters<55)tip='Jump twice to reach higher';
- else if(r.meters<100)tip='Dash through danger';
+ else if(b)tip=s.manual?'Hold Strike • Wait for the cue':'Auto Strike • Watch the cue';
+ else if(r.meters<21)tip=s.manual?'Hold Strike to attack':'Auto Strike • Tap left to jump';
+ else if(r.meters<55)tip='Tap to hop • Hold for height';
+ else if(r.meters<80)tip='Tap again for a double jump';
+ else if(r.meters<110)tip=s.manual?'Dash through danger':'Tap right to dash';
  else if(r.charge>=100)tip='Burst ready!';
  else if(r.meters<130)tip='Fill Burst with hits and coins';
  replace('tips',tip?'<span>'+tip+'</span>':'');
+ $('jumps').dataset.left=2-r.jumps;
+ $('dash').classList.toggle('readyDash',!r.cool);
  $('dash').querySelector('i').style.height=(1-r.cool/dashTime())*100+'%';
  $('burst').querySelector('i').style.height=r.charge+'%';
  $('burst').classList.toggle('primed',r.charge>=100);
@@ -128,7 +131,7 @@ function buildInfo(){
  boons.map(([name,k,d],i)=>B(i)?row(k,name+' '+B(i),d):'').join('')+
  '<h3>Fusions</h3><p>Reach rank II in both blessings to unlock the combined effect.</p>'+fusions.map(([name,a,b,d],i)=>row(boons[a][1],name,d,'',(fused(i)?'Active · ':'')+boons[a][0]+' '+B(a)+' + '+boons[b][0]+' '+B(b))).join('');
 }
-const guide='<h3>The twilight road</h3><p>Run as far as you can. Jump twice to clear pits and spikes. Hold Strike to keep attacking. Fight in the air for bonus damage. Dash through enemies and walls for a moment of invulnerability.</p><p>Collect coins and land hits to charge Burst. Tap it when the sun lights up. Follow the arcs of coins to find chests and potions. At a shrine, jump to take the upper reward or stay grounded to heal and recharge.</p><h3>Keepers</h3><p>Your weapon reaches the keeper across the arena. Wait for the Jump or Dash cue. Jump the low sweeps, stay grounded for high shots and dash through the tall red walls.</p><h3>Camp</h3><p>Blessings and fusions last for a single run. Hero levels, gold, crystals, talent points, upgrades and familiars stay with you. Travel to unlocked camps from Worlds. Equip keeper relics in Hero. They gain a rank in each new cycle up to rank 5.</p><p>Keyboard • Space or ↑ jumps, Shift or K dashes, J or Z strikes, L or X casts Burst. Esc pauses.</p>';
+const guide='<h3>The twilight road</h3><p>Run as far as you can. Tap the left side to hop, hold for a longer jump or tap again in the air. The two diamonds show jumps left. Tap the right side to dash. Use the Burst button when charged.</p><p>Auto Strike swings when an enemy is in range. Switch it off in Settings for manual combat. In manual mode, hold the right side to strike and use the Dash button to dodge. Fight in the air for bonus damage. Dash through enemies and walls for a moment of invulnerability.</p><p>Collect coins and land hits to charge Burst. Tap it when the sun lights up. Follow the arcs of coins to find chests and potions. At a shrine, jump to take the upper reward or stay grounded to heal and recharge.</p><h3>Keepers</h3><p>Your weapon reaches the keeper across the arena. Wait for the Jump or Dash cue. Jump the low sweeps, stay grounded for high shots and dash through the tall red walls.</p><h3>Camp</h3><p>Blessings and fusions last for a single run. Hero levels, gold, crystals, talent points, upgrades and familiars stay with you. Travel to unlocked camps from Worlds. Equip keeper relics in Hero. They gain a rank in each new cycle up to rank 5.</p><p>Keyboard • Space or ↑ jumps, Shift or K dashes, J or Z strikes, L or X casts Burst. Esc pauses.</p>';
 function choicePage(){
  const r=s.run;
  return '<p>Choose one power for this run. Reach rank II in both halves of a pair to unlock a fusion.</p>'+r.choice.map(i=>{
@@ -148,7 +151,7 @@ function content(){
  case 'choice':return choicePage();
  case 'camp':return '<h1>'+stars(r.lastStars)+'</h1><p class="center">'+realm(r.z-1)[1]+' defeated · '+number(r.pending,'gem')+'</p>'+(r.prize>=0?row(relics[r.prize][1],relics[r.prize][0]+' · Rank '+relicRank(r.prize),'Equip in Hero → Relics at camp.','', 'Permanent relic'):'')+'<h3>Next · '+regionName(r.z)+'</h3><p>Choose a reward. Every path restores 25% of your health and grants a reroll.</p>'+
   [['heart','Rest','Recover another 60% of your health.'],['bolt','Invoke','Choose an extra blessing and fill Burst.'],['coin','Plunder','Take '+(150+r.z*40)+' gold and 3 crystals.']].map(([k,name,d],i)=>btn('camp-'+i,icon(k)+'<span class="info"><strong>'+name+'</strong><p>'+d+'</p></span>','row pick')).join('');
- case 'pause':return '<h3>'+regionName(r.z)+' · '+fmt(r.meters)+' m</h3>'+bar(r.hp,hpMax(),'#ff6384')+btn('resume','Resume','gold')+'<div class="pair">'+btn('info','How to play')+btn('settings','Settings')+'</div>'+btn('confirm','Bank loot and leave')+buildInfo();
+ case 'pause':return '<h3>'+regionName(r.z)+' · '+fmt(r.meters)+' m</h3>'+bar(r.hp,hpMax(),'#ff6384')+btn('resume','Resume','gold')+'<div class="pair">'+btn('info','How to play')+btn('settings','Controls & sound')+'</div>'+btn('confirm','Bank loot and leave')+buildInfo();
  case 'confirm':return '<p>End this run at '+fmt(r.meters)+' m? Your earnings and unlocked camps are saved. Run blessings will expire.</p>'+btn('retire','End run','gold')+btn('pause','Go back');
  case 'report':{
   const a=summary;
@@ -156,11 +159,14 @@ function content(){
   stats([['Kills',a.kills],['Best streak',a.best],['Keepers',a.bosses]])+(a.levels?'<h3>Level '+s.level+' · +'+a.levels+' talent points</h3>':'')+
   '<p>Loot banked. Your next run starts in '+regionName(s.start)+'.</p>'+btn('start','Run again','gold')+'<div class="pair">'+btn('forge','Forge')+btn('profile','Hero')+'</div>'+btn('close','Return to camp');
  }
- case 'settings':return btn('sound','Sound effects · '+(s.mute?'Off':'On'))+btn('motion','Reduced motion · '+(s.still?'On':'Off'))+btn('info','How to play')+'<p>'+(storage?'Saved automatically on this device.':'Storage unavailable.')+' Add to your home screen for offline play. Updates load at camp.</p>';
+ case 'settings':return btn('auto','Auto Strike · '+(s.manual?'Off':'On'))+btn('sound','Sound effects · '+(s.mute?'Off':'On'))+btn('motion','Reduced motion · '+(s.still?'On':'Off'))+btn('info','How to play')+'<p>'+(storage?'Saved automatically on this device.':'Storage unavailable.')+' Add to your home screen for offline play. Updates load at camp.</p>';
  case 'info':return guide;
  }
 }
-function stop(){hold=false;document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'))}
+function stop(){
+ pressed.clear();sync();
+ if(s.run){s.run.jumpQueue=s.run.dashQueue=0}
+}
 function show(id,keep=false){
  stop();const pos=keep?$('sheet').querySelector('article')?.scrollTop||0:0;
  page=id;
@@ -191,6 +197,7 @@ function action(id){
  if(op==='camp'&&str!=null){if(campChoice(i))resume();return}
  if(op==='reroll'){reroll();save();return show('choice')}
  if(op==='sound'){s.mute=!s.mute;audio();sound(175,440);save();return show(page)}
+ if(op==='auto'){s.manual=!s.manual;layout();save();hud();return show(page,true)}
  if(op==='motion'){s.still=!s.still;save();return show(page)}
  if(op==='tab'){section=i;return show(page)}
  if(op==='profile'&&s.run)return show('pause');
@@ -202,28 +209,63 @@ function action(id){
  }
  section=0;show(op)
 }
-$('controls').innerHTML=[['jump','Jump','Space'],['dash','Dash','K'],['burst','Burst','L'],['attack','Strike','Hold J']].map(([id,n,k])=>'<button id="'+id+'" aria-label="'+n+'"><i></i>'+icon(id==='burst'?'sun':id==='attack'?'sword':id)+n+'<small>'+k+'</small></button>').join('');
-function press(id){
- if(!s.run||page)return;
- if(id==='attack')hold=true;
- $(id).classList.add('pressed');act(id)
+const controls=$('controls');
+controls.innerHTML=[['jump','Jump','Space'],['dash','Dash','K'],['burst','Burst','L'],['attack','Strike','Hold J']].map(([id,n,k])=>'<button id="'+id+'" aria-label="'+n+'"><i></i>'+icon(id==='burst'?'sun':id==='attack'?'sword':id)+n+'<small>'+k+'</small>'+(id==='jump'?'<span id="jumps" aria-hidden="true"><b></b><b></b></span>':'')+'</button>').join('');
+function layout(){
+ controls.classList.toggle('auto',!s.manual);
+ $('attack').hidden=!s.manual
 }
-function release(id){if(id==='attack')hold=false;$(id).classList.remove('pressed')}
-for(const button of $('controls').children){
- button.onpointerdown=e=>{
-  e.preventDefault();button.setPointerCapture(e.pointerId);press(button.id)
- };
- button.onlostpointercapture=()=>release(button.id);
- button.onpointerup=button.onpointercancel=()=>release(button.id);
+layout();
+const pressed=new Map();
+let jumpHeld=false;
+function sync(){
+ const down=new Set(pressed.values());
+ hold=down.has('attack');jumpHeld=down.has('jump');
+ for(const b of controls.children)b.classList.toggle('pressed',down.has(b.id))
+}
+function press(source,id){
+ if(!s.run||page||pressed.has(source))return;
+ pressed.set(source,id);sync();act(id)
+}
+function release(source){if(pressed.delete(source))sync()}
+const fieldRoot=document.querySelector('main');
+fieldRoot.addEventListener('pointerdown',e=>{
+ if(!s.run||page||e.button!==0||e.target.closest('header'))return;
+ let id=e.target.closest('#controls button')?.id;
+ if(!id){
+  // The playfield extends the two outer pads. Allow near misses on inner buttons.
+  const x=e.clientX,y=e.clientY;
+  const box=fieldRoot.getBoundingClientRect();
+  const left=x<box.left+box.width/2;
+  id=left?'jump':s.manual?'attack':'dash';
+  for(const key of s.manual?['dash','burst']:['burst']){
+   const b=$(key).getBoundingClientRect();
+   if(x>b.left-6&&x<b.right+6&&y>b.top-12&&y<b.bottom+12)id=key
+  }
+ }
+ e.preventDefault();fieldRoot.setPointerCapture(e.pointerId);press(e.pointerId,id)
+});
+fieldRoot.addEventListener('pointermove',e=>{
+ const id=pressed.get(e.pointerId);
+ if(!id||page)return;
+ // Roll from a held action to another pad. Require a deliberate slide inside.
+ const next=document.elementFromPoint(e.clientX,e.clientY)?.closest('#controls button');
+ if(!next||next.id===id)return;
+ const a=next.getBoundingClientRect();
+ if(e.clientX<a.left+9||e.clientX>a.right-9||e.clientY<a.top+9)return;
+ release(e.pointerId);press(e.pointerId,next.id)
+});
+for(const type of ['pointercancel','pointerup','lostpointercapture']){
+ fieldRoot.addEventListener(type,e=>release(e.pointerId))
 }
 const keys={Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyJ:'attack',KeyZ:'attack',KeyX:'burst',KeyL:'burst'};
 document.addEventListener('keydown',e=>{
  if(page)return;
  if(!s.run){if((e.code==='Enter'||e.code==='Space')&&!e.repeat&&e.target===document.body){audio();action('start')}return}
  if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();show('pause');save();return}
- if(keys[e.code]){e.preventDefault();if(!e.repeat){audio();press(keys[e.code])}}
+ if(keys[e.code]){e.preventDefault();if(!e.repeat){audio();press(e.code,keys[e.code])}}
 });
-document.addEventListener('keyup',e=>{if(keys[e.code])release(keys[e.code])});
+document.addEventListener('keyup',e=>{if(keys[e.code])release(e.code)});
 document.addEventListener('pointerdown',audio,{passive:true});
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');if(el&&!el.disabled)action(el.dataset.act);
@@ -242,7 +284,7 @@ function frame(now){
  frameTime=now;clock+=dt;
  if(s.run){
   step+=dt;
-  while(step>=1/90){tick(1/90,hold);step-=1/90}
+  while(step>=1/90){tick(1/90,hold,jumpHeld,!s.manual);step-=1/90}
   if(s.run.hp<=0){finish();return}
   hud();
   if(s.run.choice||s.run.pending){save();show(s.run.choice?'choice':'camp')}

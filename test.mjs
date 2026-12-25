@@ -5,7 +5,32 @@ function test(assert){
  const dt=1/90;
  const simulate=(n,hold=false)=>{for(let i=0;i<n;i++)tick(dt,hold)};
  const reload=()=>{s=JSON.parse(JSON.stringify(s))};
- start(22);
+ // A short tap clears the widest obstacle of each region at its starting speed.
+ function arc(held,second=false){
+  s=fresh();start(22);act('jump');
+  if(second)act('jump');
+  let peak=0,n=0;
+  do{tick(dt,false,n++<held);peak=Math.max(peak,s.run.y)}while(s.run.jumps&&n<180);
+  return peak
+ }
+ const low=arc(0),mid=arc(10),full=arc(40);
+ assert.ok(low>22&&low<26&&low<mid&&mid<full&&full>39);
+ assert.ok(arc(0,true)>46);
+ for(let z=0;z<12;z++)for(const kind of ['pit','spikes']){
+  s=fresh();s.start=z;start(23);s.run.next=100;
+  const speed=106+z*4;
+  add(kind,speed*.3,0,kind==='pit'?45+Math.min(z*2,15):22+z%3*5);
+  act('jump');for(let i=0;i<70;i++)tick(dt,false,false);
+  assert.equal(s.run.hp,hpMax(),kind+' in '+z)
+ }
+ s=fresh();start(22);
+ act('jump');act('jump');s.run.y=7;s.run.v=-135;act('jump');simulate(7);
+ assert.equal(s.run.jumps,1);assert.ok(s.run.v>0);
+ s.run.cool=.08;act('dash');simulate(10);assert.ok(s.run.dash>0);
+ s=fresh();start(22);enemy('slime',60);tick(dt,false,true,true);assert.equal(s.run.shots,0);
+ for(let n=0;n<14;n++)tick(dt,false,true,true);
+ assert.equal(s.run.shots,1);
+ s=fresh();start(22);
  act('jump');simulate(30);assert.ok(s.run.y>36);act('jump');simulate(30);assert.ok(s.run.y>70);act('jump');assert.equal(s.run.jumps,2);
  simulate(80);assert.equal(s.run.y,0);act('dash');hurt(50);assert.equal(s.run.hp,100);assert.ok(s.run.cool>0);
  assert.equal(buy('gear',0),false);

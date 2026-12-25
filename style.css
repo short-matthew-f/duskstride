@@ -49,17 +49,6 @@ nav svg{width:30px;height:30px}
 #call{top:28%;font:20px Cinzel;text-shadow:0 2px 5px #150b29;width:95%;color:#ffefad}
 #call span,#tips span{background:#201433da;padding:5px 10px;border-radius:5px;display:inline-block}
 #tips{bottom:calc(12vh + 34px);width:98%;font-size:14px;font-weight:700}
-#controls{position:absolute;bottom:clamp(12px,3vh,35px);display:flex;align-items:flex-end;justify-content:center;gap:clamp(7px,2.3vw,22px);width:100%;touch-action:none}
-#controls button{position:relative;isolation:isolate;overflow:hidden;flex-direction:column;gap:5px;font-size:14px;border-radius:18px;width:min(23vw,12vh,113px);height:min(23vw,12vh,104px);border:2px solid #ac8f71;box-shadow:0 4px #0d0919,inset 0 0 0 3px #281934;background:linear-gradient(#593f5d,#342842);touch-action:none}
-#controls button:nth-child(2),#controls button:nth-child(3){height:min(20vw,10vh,85px);width:min(20vw,10vh,85px);border-color:#6d6c96}
-#controls svg{width:38%;height:40%}
-#controls button.primed{border-color:#ffdf7b;box-shadow:0 0 18px #ffc553aa,inset 0 0 0 2px #48203e}
-#controls i{position:absolute;bottom:0;left:0;width:100%;background:#2facc570;z-index:-1}
-#controls .burst i{background:#e3652eaa}
-#controls .pressed{background:#875561}
-#controls small{font:11px Mono;color:#d7bfae}
-#controls button:first-child{margin-right:clamp(0px,12vw - 55px,200px)}
-#controls button:last-child{border-color:#f2bd73;background:linear-gradient(#a75240,#652c45)}
 #notice{position:fixed;top:calc(12% + var(--top));max-width:92%;width:max-content;z-index:8;background:#1c1435;border:1px solid #f4c275;padding:11px 16px;border-radius:8px;box-shadow:0 4px #120c20;color:var(--gold);font-weight:800}
 #notice:empty{display:none}
 dialog{padding:0;border:2px solid #947459;box-shadow:0 0 0 3px #181025,0 9px #100918;border-radius:15px;background:#1f1931;color:inherit;width:min(94%,480px);max-width:calc(100vw - var(--left) - var(--right) - 12px);max-height:calc(var(--height) - 24px);overflow:hidden}
@@ -113,7 +102,6 @@ article{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior
  #portrait{gap:8px}#portrait b{font-size:13px}#portrait .track{width:74px}
  #menu{width:37px;height:37px}.square svg{width:19px;height:19px}
  #logo{top:15%}#foot{gap:18px}nav button{font-size:13px}
- #controls button:first-child{margin-right:0}
  .inner{padding:12px 13px 17px}.head{padding:10px 14px}
 }
 @media(max-width:365px){#portrait .face{display:none}.row{gap:7px}.art{width:33px;height:36px}.info strong{font-size:14px}.info p{font-size:12px}.buy{min-width:56px}#status .number{font-size:11px}#controls button{font-size:12px}#place{font-size:14px}}
@@ -127,8 +115,6 @@ article{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior
  nav{width:53%;border:0;padding:0}nav button{font-size:12px}#go{width:36%;gap:2px}#start{height:39px;font-size:16px}
  #logo{width:65vh;top:13%}#place{font-size:11px}
  header{padding:7px 13px}#portrait b{font-size:13px}.face,#menu{height:34px;width:34px}
- #controls{bottom:9px;gap:10px}#controls button,#controls button:nth-child(2),#controls button:nth-child(3){width:68px;height:58px;font-size:12px;border-radius:12px;gap:1px}
- #controls button:first-child{margin-right:0}#controls button:nth-child(2){margin-right:calc(100vw - 357px - var(--left) - var(--right))}
  #tips{bottom:12px;width:40%;font-size:12px}#progress{top:9px;width:36%;font-size:12px}#call{top:20%;font-size:16px}
 }
 .equip{width:100%;font-size:13px;margin-top:5px;min-height:30px;color:var(--blue)}
@@ -142,3 +128,35 @@ article{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior
 #call .windup{color:#ffe3f6;font:700 16px DM,sans-serif}
 @media(orientation:landscape) and (max-height:560px){#light{top:42px}#notice{top:calc(var(--top) + 31%)}}
 @media(max-height:600px){#call{top:25%}}
+
+/* Keep the primary actions under the thumbs, independent of the canvas scale. */
+main{touch-action:none;-webkit-touch-callout:none;--pad:min(22%,calc(var(--height)*.205),112px);--gap:clamp(6px,2vw,14px)}
+#controls{position:absolute;bottom:clamp(12px,3vh,35px);display:flex;align-items:flex-end;gap:var(--gap);left:3%;right:3%;touch-action:none}
+#controls button{position:relative;isolation:isolate;overflow:hidden;flex-direction:column;gap:3px;font-size:14px;border-radius:18px;width:var(--pad);height:min(22vw,calc(var(--height)*.205),102px);border:2px solid #ac8f71;box-shadow:0 4px #0d0919,inset 0 0 0 3px #281934;background:linear-gradient(#593f5d,#342842);touch-action:none}
+#controls #jump{border-color:#9aeaea;background:linear-gradient(#386281,#252345)}
+#controls #burst{margin-left:auto;border-color:#a78da5}
+#controls #attack{border-color:#f2bd73;background:linear-gradient(#a75240,#652c45)}
+#controls #burst,#controls:not(.auto) #dash{height:min(20vw,calc(var(--height)*.18),88px);width:min(21%,calc(var(--height)*.19),90px)}
+#controls.auto #dash{order:3;margin-left:0}
+#controls.auto #jump,#controls.auto #dash{width:min(32%,calc(var(--height)*.32),153px);height:min(26vw,calc(var(--height)*.215),112px);font-size:16px}
+#controls.auto #burst{width:min(24%,calc(var(--height)*.22),104px)}
+#controls svg{width:46%;height:40%}
+#controls #burst.primed{border-color:#ffdf7b;box-shadow:0 0 18px #ffc553aa,inset 0 0 0 2px #48203e}
+#controls i{position:absolute;bottom:0;left:0;width:100%;background:#2facc570;z-index:-1}
+#controls #burst i{background:#e3652eaa}
+#controls #dash.readyDash{border-color:#8efaff}
+#controls button.pressed{translate:0 2px;filter:brightness(1.48);box-shadow:inset 0 0 0 3px #fff1af}
+#jumps{position:absolute;right:9%;top:13%;display:flex;flex-direction:column;gap:5px}
+#jumps b{width:7px;height:7px;background:#a1ffff;border:1px solid #cdffff;transform:rotate(45deg)}
+#jumps[data-left="0"] b,#jumps[data-left="1"] b:first-child{background:#25223a;border-color:#918ba7}
+#controls small{font:11px Mono;color:#d7bfae}
+#play{touch-action:none}
+#tips{bottom:calc(min(26vw,21.5vh,112px) + clamp(12px,3vh,35px) + 10px)}
+@media(pointer:coarse),(max-height:640px),(max-width:680px){#controls small{display:none}}
+@media(max-width:365px){#controls button{font-size:12px}}
+@media(orientation:landscape) and (max-height:560px){
+ #controls{bottom:10px}
+ #controls button,#controls.auto #dash,#controls.auto #jump{font-size:13px;gap:1px;border-radius:13px}
+ #tips{bottom:12px;width:30%;font-size:12px}
+}
+@media(orientation:landscape) and (max-width:700px){#tips{display:none}}

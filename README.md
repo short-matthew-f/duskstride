@@ -6,15 +6,17 @@ Duskstride is a fantasy side-scrolling endless runner RPG. Cross twelve regions,
 
 ## First run
 
-Hold **Strike** to attack as enemies enter range. Use your other thumb to jump over spikes and gaps. A second jump in midair reaches upper coin paths and treasure chests. Air attacks get bonus damage.
+Auto Strike attacks when an enemy enters range. Tap the left side for a short hop or hold for a full jump. Tap the right side to dash. Tap the Burst button when charged. A second jump in midair reaches upper coin paths and treasure chests. Air attacks get bonus damage.
 
 | Action | Keyboard | Effect |
 | --- | --- | --- |
-| Jump | Space, W or ↑ | Jump up to twice before landing |
+| Jump | Space, W or ↑ | Tap to hop, hold for height, press again in midair |
 | Strike | J or Z | Hold to repeat attacks |
 | Dash | K or Shift | Rush forward with brief protection |
 | Burst | L or X | Spend a full sun meter on a class ability |
 | Pause | Esc or P | Inspect blessings and fusions or bank your run |
+
+The diamonds on Jump show your remaining jumps. Turn off Auto Strike in Settings to hold the right side for attacks and use the Dash button to dodge.
 
 At a shrine, jump to take the upper reward or stay low to heal and charge Burst. In a keeper fight your weapon reaches the boss. Watch for a warning, then respond to the timed cue. Dash through walls and jump over ground attacks.
 
