@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#151127">
+<meta name="description" content="Race the sunset in a fantasy endless runner RPG. Forge gear, befriend familiars and battle twelve keepers on an endless road.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Duskstride">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Duskstride</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <canvas id="view" aria-label="Duskstride. Jump gaps, strike enemies and dash through incoming attacks."></canvas>
+ <header><button id="portrait" data-act="profile"></button><div id="status"></div><button id="menu" class="square"></button></header>
+ <section id="home">
+  <div id="logo" aria-label="Duskstride"><canvas id="title"></canvas></div>
+  <div id="foot">
+   <div id="go"><button id="place" data-act="road"></button><button class="gold" id="start" data-act="start">Begin run</button></div>
+   <nav id="nav"></nav>
+  </div>
+ </section>
+ <section id="play" hidden>
+  <div id="progress"></div><div id="light"></div><div id="call"></div><div id="tips"></div>
+  <div id="controls"></div>
+ </section>
+ <div id="notice" role="status"></div>
+</main>
+<dialog id="modal"><div id="sheet"></div></dialog>
+<script src="road.js"></script>
+<script src="scenery.js"></script>
+<script src="sprites.js"></script>
+<script src="draw.js"></script>
+<script src="game.js"></script>
+<script src="updates.js"></script>
+</body>
+</html>
